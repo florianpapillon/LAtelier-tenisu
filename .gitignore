@@ -76,3 +76,9 @@ infrastructure/**/*.json
 # Instructions pour l'assistant
 claude.md
 CLAUDE.md
+
+# Reglages Visual Studio propres a chaque poste et profils de publication
+*.csproj.user
+PublishProfiles/
+*.pubxml
+*.pubxml.user

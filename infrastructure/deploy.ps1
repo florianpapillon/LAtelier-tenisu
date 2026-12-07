@@ -34,8 +34,13 @@ function New-DeploymentZip([string] $Source, [string] $Destination) {
     finally { $zip.Dispose() }
 }
 
-az group create --name $ResourceGroup --location $Location --output none
-Assert-Success 'creation du groupe de ressources'
+# Un groupe existant est conserve tel quel (region, etiquettes) ; -Location ne sert qu'a sa creation.
+$groupExists = az group exists --name $ResourceGroup
+Assert-Success 'recherche du groupe de ressources'
+if ($groupExists -ne 'true') {
+    az group create --name $ResourceGroup --location $Location --output none
+    Assert-Success 'creation du groupe de ressources'
+}
 
 $json = az deployment group create --resource-group $ResourceGroup `
     --parameters (Join-Path $PSScriptRoot 'main.bicepparam') `
@@ -52,9 +57,9 @@ Assert-Success 'publication du frontend'
 New-DeploymentZip (Join-Path $publish 'api') (Join-Path $publish 'api.zip')
 New-DeploymentZip (Join-Path $publish 'web') (Join-Path $publish 'web.zip')
 
-az functionapp deployment source config-zip --resource-group $ResourceGroup `
-    --name $outputs.functionAppName.value --src (Join-Path $publish 'api.zip') --output none
-Assert-Success 'deploiement du backend'
+# Envoi direct du zip : 'config-zip' echoue sur Flex Consumption avec Azure CLI < 2.60.
+& (Join-Path $PSScriptRoot 'publish-function-zip.ps1') -ResourceGroup $ResourceGroup `
+    -FunctionAppName $outputs.functionAppName.value -ZipPath (Join-Path $publish 'api.zip')
 
 az webapp deploy --resource-group $ResourceGroup --name $outputs.webAppName.value `
     --src-path (Join-Path $publish 'web.zip') --type zip --output none

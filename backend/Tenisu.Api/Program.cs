@@ -12,9 +12,6 @@ builder.ConfigureFunctionsWebApplication();
 builder.UseMiddleware<ExceptionHandlingMiddleware>();
 builder.UseMiddleware<RateLimitingMiddleware>();
 
-builder.Services
-    .AddApplicationInsightsTelemetryWorkerService()
-    .ConfigureFunctionsApplicationInsights()
-    .AddTenisuServices(builder.Configuration);
+builder.Services.AddApplicationInsightsTelemetryWorkerService().ConfigureFunctionsApplicationInsights().AddTenisuServices(builder.Configuration);
 
 builder.Build().Run();

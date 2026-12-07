@@ -115,6 +115,12 @@ az login
 
 Le script crée le groupe de ressources, déploie le Bicep, publie les deux applications puis affiche leurs URL.
 
+Le zip du backend est envoyé directement à l'API de déploiement de la Function App, ce qui fonctionne aussi avec une Azure CLI antérieure à 2.60. Pour renvoyer uniquement le backend :
+
+```powershell
+./infrastructure/publish-function-zip.ps1 -ResourceGroup rg-tenisu -ZipPath publish/api.zip
+```
+
 ### Coût
 
 Le frontend est hébergé sur le plan **gratuit F1** d'App Service. Les autres ressources (Functions Flex Consumption, stockage, Key Vault, Application Insights) sont facturées à l'usage : pour une démonstration, le coût attendu est nul ou de quelques centimes.
