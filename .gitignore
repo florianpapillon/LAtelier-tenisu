@@ -55,3 +55,24 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Azure Functions (secrets locaux)
+local.settings.json
+
+# Azurite
+__azurite*__*
+__blobstorage__/
+__queuestorage__/
+.azurite/
+
+# Artefacts de déploiement
+publish/
+*.zip
+infrastructure/**/*.json
+
+# Visual Studio
+.vs/
+
+# Instructions pour l'assistant
+claude.md
+CLAUDE.md

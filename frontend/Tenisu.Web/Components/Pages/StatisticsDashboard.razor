@@ -1,0 +1,58 @@
+@page "/statistics"
+@inject ITennisApiClient Api
+
+<PageTitle>Statistiques - Tenisu</PageTitle>
+
+<h1>Statistiques</h1>
+
+<ErrorAlert Error="_error" />
+
+@if (_statistics is null)
+{
+    if (_error is null)
+    {
+        <p>Chargement…</p>
+    }
+}
+else
+{
+    <div class="cards">
+        <section class="card">
+            <h2>Meilleur ratio de victoires</h2>
+            @if (_statistics.BestCountry is { } country)
+            {
+                <p class="value"><img class="flag" src="@country.Picture" alt="" /> @country.Code</p>
+                <p>@country.Wins victoires sur @country.Matches matchs (@country.WinRatio.ToString("P0"))</p>
+            }
+            else
+            {
+                <p class="value">–</p>
+            }
+        </section>
+        <section class="card">
+            <h2>IMC moyen</h2>
+            <p class="value">@(_statistics.AverageBmi?.ToString("0.00") ?? "–")</p>
+        </section>
+        <section class="card">
+            <h2>Taille médiane</h2>
+            <p class="value">@(_statistics.MedianHeight is { } height ? $"{height} cm" : "–")</p>
+        </section>
+    </div>
+}
+
+@code {
+    private Statistics? _statistics;
+    private ApiException? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _statistics = await Api.GetStatisticsAsync();
+        }
+        catch (ApiException exception)
+        {
+            _error = exception;
+        }
+    }
+}

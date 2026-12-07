@@ -1,0 +1,61 @@
+@page "/players/new"
+@inject ITennisApiClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>Ajouter un joueur - Tenisu</PageTitle>
+
+<h1>Ajouter un joueur</h1>
+
+<ErrorAlert Error="_error" />
+
+<EditForm Model="_form" OnValidSubmit="SaveAsync" FormName="add-player">
+    <DataAnnotationsValidator />
+
+    <label>Prénom <InputText id="firstname" @bind-Value="_form.FirstName" /><ValidationMessage For="() => _form.FirstName" /></label>
+    <label>Nom <InputText id="lastname" @bind-Value="_form.LastName" /><ValidationMessage For="() => _form.LastName" /></label>
+    <label>Nom court <InputText id="shortname" @bind-Value="_form.ShortName" placeholder="R.FED" /><ValidationMessage For="() => _form.ShortName" /></label>
+    <label>
+        Sexe
+        <InputSelect id="sex" @bind-Value="_form.Sex">
+            <option value="M">Homme</option>
+            <option value="F">Femme</option>
+        </InputSelect>
+    </label>
+    <label>Code pays <InputText id="countrycode" @bind-Value="_form.CountryCode" placeholder="FRA" /><ValidationMessage For="() => _form.CountryCode" /></label>
+    <label>URL du drapeau <InputText id="countrypicture" @bind-Value="_form.CountryPicture" /><ValidationMessage For="() => _form.CountryPicture" /></label>
+    <label>URL de la photo <InputText id="picture" @bind-Value="_form.Picture" /><ValidationMessage For="() => _form.Picture" /></label>
+    <label>Classement <InputNumber id="rank" @bind-Value="_form.Rank" /><ValidationMessage For="() => _form.Rank" /></label>
+    <label>Points <InputNumber id="points" @bind-Value="_form.Points" /><ValidationMessage For="() => _form.Points" /></label>
+    <label>Poids (kg) <InputNumber id="weight" @bind-Value="_form.WeightKg" /><ValidationMessage For="() => _form.WeightKg" /></label>
+    <label>Taille (cm) <InputNumber id="height" @bind-Value="_form.Height" /><ValidationMessage For="() => _form.Height" /></label>
+    <label>Âge <InputNumber id="age" @bind-Value="_form.Age" /><ValidationMessage For="() => _form.Age" /></label>
+    <label>Derniers matchs (1 = victoire, 0 = défaite) <InputText id="last" @bind-Value="_form.LastResults" placeholder="11010" /><ValidationMessage For="() => _form.LastResults" /></label>
+
+    <button type="submit" disabled="@_saving">Enregistrer</button>
+</EditForm>
+
+@code {
+    private readonly PlayerForm _form = new();
+    private ApiException? _error;
+    private bool _saving;
+
+    private async Task SaveAsync()
+    {
+        _error = null;
+        _saving = true;
+
+        try
+        {
+            var player = await Api.CreatePlayerAsync(_form.ToNewPlayer());
+            Navigation.NavigateTo($"players/{player.Id}");
+        }
+        catch (ApiException exception)
+        {
+            _error = exception;
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

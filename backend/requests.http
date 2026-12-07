@@ -1,0 +1,38 @@
+@host = http://localhost:7071/api
+# Vide en local ; renseigner la clé Function sur Azure.
+@key =
+
+### Joueurs, du meilleur au moins bon
+GET {{host}}/players
+x-functions-key: {{key}}
+
+### Joueuses américaines
+GET {{host}}/players?sex=F&country=USA
+x-functions-key: {{key}}
+
+### Un joueur
+GET {{host}}/players/52
+x-functions-key: {{key}}
+
+### Statistiques
+GET {{host}}/statistics
+x-functions-key: {{key}}
+
+### Ajouter un joueur
+POST {{host}}/players
+x-functions-key: {{key}}
+Content-Type: application/json
+
+{
+  "firstname": "Roger",
+  "lastname": "Federer",
+  "shortname": "R.FED",
+  "sex": "M",
+  "country": { "picture": "https://tenisu.latelier.co/resources/Suisse.png", "code": "SUI" },
+  "picture": "https://tenisu.latelier.co/resources/Wawrinka.png",
+  "data": { "rank": 3, "points": 2000, "weight": 85000, "height": 185, "age": 37, "last": [1, 1, 0, 1, 1] }
+}
+
+### Supprimer un joueur
+DELETE {{host}}/players/103
+x-functions-key: {{key}}

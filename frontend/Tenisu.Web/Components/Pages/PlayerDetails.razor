@@ -1,0 +1,62 @@
+@page "/players/{Id:int}"
+@inject ITennisApiClient Api
+
+<PageTitle>Fiche joueur - Tenisu</PageTitle>
+
+<ErrorAlert Error="_error" />
+
+@if (_player is null)
+{
+    if (_error is null)
+    {
+        <p>Chargement…</p>
+    }
+}
+else
+{
+    <h1>@_player.FirstName @_player.LastName</h1>
+
+    <article class="profile">
+        <img class="portrait" src="@_player.Picture" alt="Portrait de @_player.FirstName @_player.LastName" />
+        <dl>
+            <dt>Pays</dt><dd><img class="flag" src="@_player.Country.Picture" alt="" /> @_player.Country.Code</dd>
+            <dt>Classement</dt><dd>@_player.Data.Rank</dd>
+            <dt>Points</dt><dd>@_player.Data.Points</dd>
+            <dt>Âge</dt><dd>@_player.Data.Age ans</dd>
+            <dt>Taille</dt><dd>@_player.Data.Height cm</dd>
+            <dt>Poids</dt><dd>@(_player.Data.Weight / 1000d) kg</dd>
+            <dt>Derniers matchs</dt>
+            <dd>
+                @foreach (var result in _player.Data.Last)
+                {
+                    <span class="result @(result == 1 ? "win" : "loss")">@(result == 1 ? "V" : "D")</span>
+                }
+            </dd>
+        </dl>
+    </article>
+}
+
+<a href="">← Retour à la liste</a>
+
+@code {
+    private Player? _player;
+    private ApiException? _error;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _player = null;
+        _error = null;
+
+        try
+        {
+            _player = await Api.GetPlayerAsync(Id);
+        }
+        catch (ApiException exception)
+        {
+            _error = exception;
+        }
+    }
+}

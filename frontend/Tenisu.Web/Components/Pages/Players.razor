@@ -1,0 +1,77 @@
+@page "/"
+@inject ITennisApiClient Api
+
+<PageTitle>Joueurs - Tenisu</PageTitle>
+
+<h1>Joueurs</h1>
+
+<label class="filter">
+    Circuit
+    <select id="sex" value="@_sex" @onchange="OnSexChangedAsync">
+        <option value="">Tous</option>
+        <option value="M">Hommes</option>
+        <option value="F">Femmes</option>
+    </select>
+</label>
+
+<ErrorAlert Error="_error" />
+
+@if (_players is null)
+{
+    if (_error is null)
+    {
+        <p>Chargement…</p>
+    }
+}
+else if (_players.Count == 0)
+{
+    <p>Aucun joueur.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr><th>Rang</th><th>Joueur</th><th>Pays</th><th>Points</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var player in _players)
+            {
+                <tr @key="player.Id">
+                    <td>@player.Data.Rank</td>
+                    <td><a href="players/@player.Id">@player.FirstName @player.LastName</a></td>
+                    <td><img class="flag" src="@player.Country.Picture" alt="" /> @player.Country.Code</td>
+                    <td>@player.Data.Points</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private IReadOnlyList<Player>? _players;
+    private ApiException? _error;
+    private string _sex = string.Empty;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task OnSexChangedAsync(ChangeEventArgs args)
+    {
+        _sex = args.Value?.ToString() ?? string.Empty;
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _players = null;
+        _error = null;
+
+        try
+        {
+            _players = await Api.GetPlayersAsync(_sex);
+        }
+        catch (ApiException exception)
+        {
+            _error = exception;
+        }
+    }
+}
